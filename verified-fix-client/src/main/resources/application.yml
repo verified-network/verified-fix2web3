@@ -17,6 +17,11 @@ client:
     target-comp-id: VERIFIEDFIX      # the server
     heartbeat-seconds: 30
     reset-on-logon: true         # development only; use false in production
+    password: ${FIX_PASSWORD:}   # logon password (tag 554) given to you by the server operator; set it as an environment variable
+    tls:
+      enabled: ${FIX_TLS_ENABLED:true}   # true = the FIX connection is encrypted
+      trust-store: ${FIX_TRUST_STORE:}   # file with the server certificate (PKCS12), given to you by the server operator
+      trust-store-password: ${FIX_TRUST_STORE_PASSWORD:}
   stomp:
     enabled: false               # true = also publish order updates to a STOMP broker
     host: ${STOMP_HOST:localhost}
