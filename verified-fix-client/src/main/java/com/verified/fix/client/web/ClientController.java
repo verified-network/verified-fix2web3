@@ -105,8 +105,9 @@ public class ClientController {
 
     /** Asks the server for the balance of an account. */
     @PostMapping("/accountBalance")
-    public Map<String, String> accountBalance(@RequestParam String account) throws Exception {
-        return sent(api.accountBalance(account));
+    public Map<String, String> accountBalance(@RequestParam String account,
+                                              @RequestParam(required = false) String poolId) throws Exception {
+        return sent(api.accountBalance(account, poolId));
     }
 
     /** Asks the server for the trade balance of an account. */

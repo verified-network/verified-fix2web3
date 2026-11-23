@@ -142,20 +142,26 @@ public class FixApi {
 
     /** fetchAccountBalance: value of the holdings per currency. */
     public String accountBalance(String account) throws Exception {
-        return positions(99, account);
+        return positions(99, account, null);
+    }
+
+    /** fetchAccountBalance for one pool: security, currency, pool token and gas (ETH) balances. */
+    public String accountBalance(String account, String poolId) throws Exception {
+        return positions(99, account, poolId);
     }
 
     /** fetchTradeBalance: the securities held. */
     public String tradeBalance(String account) throws Exception {
-        return positions(0, account);
+        return positions(0, account, null);
     }
 
-    private String positions(int type, String account) throws Exception {
+    private String positions(int type, String account, String poolId) throws Exception {
         String id = newId("T-");
         RequestForPositions r = new RequestForPositions();
         r.setString(710, id);
         r.setInt(724, type);
         r.setString(1, account);
+        if (poolId != null && !poolId.isBlank()) r.setString(FixTags.POOL_ID, poolId);
         return send(r, id);
     }
 
