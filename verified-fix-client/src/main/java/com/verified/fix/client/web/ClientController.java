@@ -129,6 +129,15 @@ public class ClientController {
         return m;
     }
 
+    /** Sends a request to claim a matched order. */
+    @PostMapping("/orders/claim")
+    public Map<String, String> claim(@RequestParam String orderRef, @RequestParam String symbol,
+                                     @RequestParam String currency, @RequestParam String side,
+                                     @RequestParam String qty, @RequestParam String poolId,
+                                     @RequestParam(required = false) String account) throws Exception {
+        return sent(api.claimOrder(orderRef, symbol, currency, side, qty, poolId, account));
+    }
+
     /** Sends a request to change the price of an open order. */
     @PostMapping("/orders/edit")
     public Map<String, String> edit(@RequestParam String orderRef, @RequestParam String symbol,
