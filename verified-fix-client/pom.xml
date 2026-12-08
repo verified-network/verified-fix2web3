@@ -28,6 +28,13 @@
       <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
 
+    <!-- Swagger UI and OpenAPI description of the REST API: http://localhost:8081/swagger-ui.html -->
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+      <version>2.6.0</version>
+    </dependency>
+
     <!-- QuickFIX/J: the FIX engine (initiator = the side that connects to the server) -->
     <dependency>
       <groupId>org.quickfixj</groupId>
