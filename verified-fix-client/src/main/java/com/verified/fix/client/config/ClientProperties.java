@@ -31,6 +31,8 @@ public class ClientProperties {
         private String targetCompId = "VERIFIEDFIX";
         private int heartbeatSeconds = 30;
         private boolean resetOnLogon = true;
+        private String password = "";
+        private Tls tls = new Tls();
 
         /** Returns the host. */
         public String getHost() { return host; }
@@ -56,6 +58,34 @@ public class ClientProperties {
         public boolean isResetOnLogon() { return resetOnLogon; }
         /** Sets the reset on logon. */
         public void setResetOnLogon(boolean resetOnLogon) { this.resetOnLogon = resetOnLogon; }
+        /** Returns the logon password sent in Password (554). */
+        public String getPassword() { return password; }
+        /** Sets the logon password sent in Password (554). */
+        public void setPassword(String password) { this.password = password; }
+        /** Returns the TLS settings. */
+        public Tls getTls() { return tls; }
+        /** Sets the TLS settings. */
+        public void setTls(Tls tls) { this.tls = tls; }
+    }
+
+    /** Encryption of the FIX connection. */
+    public static class Tls {
+        private boolean enabled = false;
+        private String trustStore = "";
+        private String trustStorePassword = "";
+
+        /** Returns true when the FIX connection is encrypted. */
+        public boolean isEnabled() { return enabled; }
+        /** Sets whether the FIX connection is encrypted. */
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        /** Returns the path of the trust store (PKCS12) that holds the server certificate. */
+        public String getTrustStore() { return trustStore; }
+        /** Sets the path of the trust store (PKCS12). */
+        public void setTrustStore(String trustStore) { this.trustStore = trustStore; }
+        /** Returns the trust store password. */
+        public String getTrustStorePassword() { return trustStorePassword; }
+        /** Sets the trust store password. */
+        public void setTrustStorePassword(String trustStorePassword) { this.trustStorePassword = trustStorePassword; }
     }
 
     /** Optional STOMP broker settings for publishing order updates. */

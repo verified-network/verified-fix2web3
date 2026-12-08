@@ -9,5 +9,8 @@ public final class FixTags {
     /** PoolID: which pool the request is for. */
     public static final int POOL_ID = 9002;
 
+    /** ClaimOrderID: on a NewOrderSingle, the order reference of a matched order to claim. */
+    public static final int CLAIM_ORDER_ID = 9010;
+
     private FixTags() { }
 }

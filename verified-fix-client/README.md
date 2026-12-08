@@ -19,10 +19,15 @@ Everything that differs between clients is in `src/main/resources/application.ym
 | `client.vendor-code` | Sent in tag 9001 on every request (which vendor the server should use) |
 | `client.fix.host` / `port` | Address of the FIX server |
 | `client.fix.sender-comp-id` / `target-comp-id` | Who we are / who the server is |
+| `client.fix.password` | Logon password sent in tag 554 (from `FIX_PASSWORD`) |
+| `client.fix.tls.enabled` / `trust-store` | Encrypt the connection; trust store (PKCS12) with the server certificate |
 | `client.stomp.enabled` | `true` to publish order updates to a STOMP broker |
 
 Broker host, user and password are read from the environment variables `STOMP_HOST`, `STOMP_PORT`,
 `STOMP_USER`, `STOMP_PASSWORD`. Never write them into the file.
+
+The FIX logon password and trust store are read from `FIX_PASSWORD`, `FIX_TRUST_STORE`,
+`FIX_TRUST_STORE_PASSWORD` (and `FIX_TLS_ENABLED`). Get the values from the server operator.
 
 To make another client (for example `verified-fix-pc-client`) copy this project and change only
 these settings.

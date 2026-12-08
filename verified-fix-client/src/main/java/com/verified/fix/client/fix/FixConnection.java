@@ -9,6 +9,8 @@ import quickfix.Application;
 import quickfix.DefaultMessageFactory;
 import quickfix.FileStoreFactory;
 import quickfix.Message;
+import quickfix.field.MsgType;
+import quickfix.field.Password;
 import quickfix.ScreenLogFactory;
 import quickfix.Session;
 import quickfix.SessionID;
@@ -54,8 +56,15 @@ public class FixConnection implements Application, SmartLifecycle {
             settings.setString("ResetOnLogon", fix.isResetOnLogon() ? "Y" : "N");
             settings.setString(id, "SocketConnectHost", fix.getHost());
             settings.setString(id, "SocketConnectPort", String.valueOf(fix.getPort()));
+            if (fix.getTls().isEnabled()) {
+                settings.setString("SocketUseSSL", "Y");
+                settings.setString("SocketTrustStore", fix.getTls().getTrustStore());
+                settings.setString("SocketTrustStorePassword", fix.getTls().getTrustStorePassword());
+                settings.setString("TrustStoreType", "PKCS12");
+                settings.setString("EnabledProtocols", "TLSv1.3,TLSv1.2");
+            }
             initiator = new SocketInitiator(this, new FileStoreFactory(settings), settings,
-                    new ScreenLogFactory(true, true, true), new DefaultMessageFactory());
+                    new MaskingLogFactory(new ScreenLogFactory(true, true, true)), new DefaultMessageFactory());
             initiator.start();
             running = true;
             log.info("FIX client started: {} -> {} ({}:{})", fix.getSenderCompId(), fix.getTargetCompId(),
@@ -91,7 +100,19 @@ public class FixConnection implements Application, SmartLifecycle {
     @Override public void onCreate(SessionID id) { }
     @Override public void onLogon(SessionID id) { sessionId = id; log.info("LOGON OK {}", id); }
     @Override public void onLogout(SessionID id) { sessionId = null; log.info("LOGOUT {}", id); }
-    @Override public void toAdmin(Message message, SessionID id) { }
+    /** Adds the logon password (554) to the Logon message. */
+    @Override
+    public void toAdmin(Message message, SessionID id) {
+        try {
+            String password = props.getFix().getPassword();
+            if (MsgType.LOGON.equals(message.getHeader().getString(MsgType.FIELD))
+                    && password != null && !password.isBlank()) {
+                message.setString(Password.FIELD, password);
+            }
+        } catch (Exception e) {
+            log.warn("Could not add the logon password: {}", e.toString());
+        }
+    }
     /** Session-level messages. A Reject (3) or Logout (5) is recorded so it shows in /api/replies. */
     @Override
     public void fromAdmin(Message message, SessionID id) {

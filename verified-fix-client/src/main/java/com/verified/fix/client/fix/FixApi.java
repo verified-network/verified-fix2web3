@@ -142,20 +142,26 @@ public class FixApi {
 
     /** fetchAccountBalance: value of the holdings per currency. */
     public String accountBalance(String account) throws Exception {
-        return positions(99, account);
+        return positions(99, account, null);
+    }
+
+    /** fetchAccountBalance for one pool: security, currency, pool token and gas (ETH) balances. */
+    public String accountBalance(String account, String poolId) throws Exception {
+        return positions(99, account, poolId);
     }
 
     /** fetchTradeBalance: the securities held. */
     public String tradeBalance(String account) throws Exception {
-        return positions(0, account);
+        return positions(0, account, null);
     }
 
-    private String positions(int type, String account) throws Exception {
+    private String positions(int type, String account, String poolId) throws Exception {
         String id = newId("T-");
         RequestForPositions r = new RequestForPositions();
         r.setString(710, id);
         r.setInt(724, type);
         r.setString(1, account);
+        if (poolId != null && !poolId.isBlank()) r.setString(FixTags.POOL_ID, poolId);
         return send(r, id);
     }
 
@@ -183,6 +189,24 @@ public class FixApi {
             o.setString(1, account);
         }
         orders.create(id, symbol, currency, buy ? "Buy" : "Sell", quantity);
+        return send(o, id);
+    }
+
+    /** Claims a matched order: a NewOrderSingle that carries the order reference in tag 9010. */
+    public String claimOrder(String orderRef, String symbol, String currency, String side, String quantity,
+                             String poolId, String account) throws Exception {
+        boolean buy = side.equalsIgnoreCase("Buy");
+        String id = newId("CLM-");
+        NewOrderSingle o = new NewOrderSingle(new ClOrdID(id), new Side(buy ? Side.BUY : Side.SELL),
+                new TransactTime(), new OrdType(OrdType.MARKET));
+        o.setString(55, symbol);
+        o.setString(15, currency);
+        o.setString(FixTags.POOL_ID, poolId);
+        o.setString(38, quantity);
+        o.setString(FixTags.CLAIM_ORDER_ID, orderRef);
+        if (account != null && !account.isBlank()) {
+            o.setString(1, account);
+        }
         return send(o, id);
     }
 
